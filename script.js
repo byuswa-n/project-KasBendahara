@@ -25,13 +25,13 @@ tailwind.config = {
   },
 };
 
-// =========================================================================
+// 
 // 1. KONFIGURASI SUPABASE & PIN BENDAHARA
-// =========================================================================
+// 
 const SUPABASE_URL = "https://gdxrniubrtfgqqllqjun.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_vArigRIEZYG1ZLKccMUu9A_3Fjv8sy9";
 const TREASURER_PIN = "200647";
-// =========================================================================
+// 
 
 const STORAGE_KEY = "kas_bendahara_makrab_v1";
 const SESSION_PIN_KEY = "kas_bendahara_unlocked";
@@ -87,7 +87,7 @@ let parsedImportRows = [];
 let isTreasurerMode =
   !isSupabaseConfigured || sessionStorage.getItem(SESSION_PIN_KEY) === "true";
 
-// --- 2. STORAGE, CLOUD SYNC & FORMATTING HELPERS ---
+//  2. STORAGE, CLOUD SYNC & FORMATTING HELPERS 
 function loadLocalState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -305,7 +305,7 @@ function showToast(msg, icon = "✓") {
   }, 3000);
 }
 
-// --- 3. CORE RENDERING ---
+//  3. CORE RENDERING 
 function renderAll() {
   renderHeaderAndKPIs();
   renderLedger();
@@ -365,7 +365,7 @@ function renderHeaderAndKPIs() {
   document.getElementById("kpiPaidBar").style.width = `${pct}%`;
 }
 
-// --- 4. TAB 1: BUKU KAS & BELANJA ---
+//  4. TAB 1: BUKU KAS & BELANJA 
 function setLedgerFilter(filter) {
   currentLedgerFilter = filter;
   document.querySelectorAll(".filter-chip").forEach((btn) => {
@@ -498,7 +498,7 @@ function renderLedger() {
     .join("");
 }
 
-// --- 5. TRANSACTION MODAL (ADD / EDIT / ITEMIZED LIST / RECEIPT UPLOAD) ---
+//  5. TRANSACTION MODAL (ADD / EDIT / ITEMIZED LIST / RECEIPT UPLOAD) 
 function openTransactionModal(type = "income", editTx = null) {
   const modal = document.getElementById("transactionModal");
   const form = document.getElementById("transactionForm");
@@ -856,7 +856,7 @@ async function confirmDeleteTransaction(id, btnEl) {
   }
 }
 
-// --- 6. MODAL DETAIL & BUKTI STRUK ---
+// 6. MODAL DETAIL & BUKTI STRUK 
 function openDetailModal(id) {
   const tx = appState.transactions.find((t) => t.id === id);
   if (!tx) return;
@@ -987,7 +987,7 @@ function closeDetailModal() {
   document.getElementById("detailModal").classList.add("hidden");
 }
 
-// --- 7. TAB 2: CHECKLIST IURAN PESERTA & IMPORT SPREADSHEET ---
+// 7. TAB 2: CHECKLIST IURAN PESERTA & IMPORT SPREADSHEET 
 function openImportSheetModal() {
   if (!isTreasurerMode) return;
   document.getElementById("sheetPasteInput").value = "";
@@ -1478,7 +1478,7 @@ async function removeParticipant(id) {
   showToast("Peserta dihapus dari daftar");
 }
 
-// --- 8. TAB 3: REKAP KATEGORI & METODE ---
+//  8. TAB 3: REKAP KATEGORI & METODE PEMBAYARAN
 function renderSummary() {
   const expContainer = document.getElementById("expenseCategoryBreakdown");
   const incContainer = document.getElementById("incomeCategoryBreakdown");
@@ -1564,7 +1564,7 @@ function renderSummary() {
     .join("");
 }
 
-// --- 9. WHATSAPP REPORT & CSV EXPORT ---
+//  9. WHATSAPP REPORT & CSV EXPORT
 function openWhatsappModal() {
   const { eventTitle, duesPerPerson } = appState.settings;
   let totalIn = 0;
@@ -1644,38 +1644,22 @@ function exportToCSV() {
     "Rincian Barang",
     "Catatan",
   ];
+
+  const escapeCell = (val) =>
+    `"${String(val ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+
   const rows = appState.transactions.map((tx) => {
     const itemsStr = (tx.items || [])
-      .map((i) => `${i.name} (${i.qty}x @${i.price})`)
-      .join("; ");
-    return [
-      tx.date,
-      tx.type === "income" ? "Uang Masuk" : "Pengeluaran",
-      `"${tx.category.replace(/"/g, '""')}"`,
-      `"${tx.title.replace(/"/g, '""')}"`,
-      `"${tx.method}"`,
-      tx.amount,
-      `"${itemsStr.replace(/"/g, '""')}"`,
-      `"${(tx.notes || "").replace(/"/g, '""')}"`,
-    ].join(",");
-  });
-
-  const csvContent =
-    "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute(
-    "download",
-    `Laporan_Keuangan_Makrab_${new Date().toISOString().split("T")[0]}.csv`,
-  );
+      .map((i) => `${i.name} (${i.qty}x @${i.price})`) .join(", ");  return [ tx.date, tx.type === "income" ? "Uang Masuk" : "Pengeluaran", escapeCell(tx.category), escapeCell(tx.title), escapeCell(tx.method), tx.amount, escapeCell(itemsStr), escapeCell(tx.notes \vert{}\vert{} ""), ].join(";"); });  const csvString = "\uFEFF" + [headers.join(";"), ...rows].join("\r\n"); const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob);  const link = document.createElement("a"); link.href = url; link.download = `Laporan_Keuangan_Makrab_${new Date().toISOString().split("T")[0]}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
   showToast("File CSV berhasil diunduh!");
 }
 
-// --- 10. TABS, SETTINGS & RESET ---
+// 10. TABS, SETTINGS & RESET 
 function switchTab(tabName) {
   currentTab = tabName;
   ["ledger", "participants", "summary"].forEach((t) => {
