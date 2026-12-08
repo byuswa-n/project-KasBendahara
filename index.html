@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KasBendahara - Catatan Keuangan & Iuran Makrab</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js"></script>
+  </head>
+  <body
+    class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900"
+  >
+    <!-- ==================== HEADER / TOP NAVBAR ==================== -->
+    <header
+      class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <!-- Brand & Editable Event Name -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-inner shrink-0"
+          >
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1
+                id="eventTitleDisplay"
+                class="font-display font-bold text-base sm:text-lg truncate text-white"
+              >
+                Makrab Angkatan 2026
+              </h1>
+              <button
+                onclick="openSettingsModal()"
+                title="Edit Nama Acara & Target Iuran"
+                class="treasurer-only p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                  />
+                </svg>
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 flex items-center gap-2">
+              <span>Bendahara</span>
+              <span>•</span>
+              <span id="duesTargetBadge" class="text-emerald-400 font-medium"
+                >Iuran: Rp 150.000/org</span
+              >
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span
+            id="dbStatusBadge"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700"
+          >
+            🟡 Mode Lokal
+          </span>
+          <button
+            onclick="toggleTreasurerAccess()"
+            id="treasurerLockBtn"
+            class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-amber-500/40 transition"
+          >
+            <span id="treasurerLockIcon">🔒</span>
+            <span id="treasurerLockText">Login Bendahara</span>
+          </button>
+          <button
+            onclick="openWhatsappModal()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-slate-700 transition"
+          >
+            <svg
+              class="w-4 h-4 text-emerald-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+              />
+            </svg>
+            <span>Laporan WA</span>
+          </button>
+          <button
+            onclick="exportToCSV()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-slate-700 transition"
+            title="Download Excel/CSV"
+          >
+            <svg
+              class="w-4 h-4 text-sky-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
+            </svg>
+            <span class="hidden sm:inline">Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- SUPABASE CONFIG NOTICE BANNER -->
+      <div
+        id="configNoticeBanner"
+        class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="text-xs sm:text-sm text-amber-900">
+          <strong>ℹ️ Database Online Belum Dihubungkan:</strong> Saat ini
+          aplikasi berjalan di penyimpanan browser lokal. Tempel
+          <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs"
+            >SUPABASE_URL</code
+          >
+          &amp;
+          <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs"
+            >SUPABASE_ANON_KEY</code
+          >
+          di bagian atas tag
+          <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs"
+            >&lt;script&gt;</code
+          >
+          agar data terlihat online oleh peserta.
+        </div>
+      </div>
+
+      <!-- KPI SUMMARY CARDS -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Saldo Kas Saat Ini -->
+        <div
+          class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-sm border border-slate-800 relative overflow-hidden"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Saldo Kas Saat Ini</span
+            >
+            <span class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </span>
+          </div>
+          <div
+            id="kpiBalance"
+            class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight"
+          >
+            Rp 0
+          </div>
+          <p id="kpiCashBreakdown" class="text-xs text-slate-400 mt-2">
+            Siap digunakan untuk kebutuhan acara
+          </p>
+        </div>
+
+        <!-- Card 2: Total Uang Masuk -->
+        <div
+          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >Total Uang Masuk</span
+            >
+            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 11l5-5m0 0l5 5m-5-5v12"
+                />
+              </svg>
+            </span>
+          </div>
+          <div
+            id="kpiIncome"
+            class="font-display text-2xl font-bold text-emerald-600"
+          >
+            Rp 0
+          </div>
+          <p id="kpiIncomeSub" class="text-xs text-slate-500 mt-2">
+            Dari 0 transaksi masuk
+          </p>
+        </div>
+
+        <!-- Card 3: Total Penarikan & Belanja -->
+        <div
+          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >Penarikan & Belanja</span
+            >
+            <span class="p-2 rounded-xl bg-rose-50 text-rose-600">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 13l-5 5m0 0l-5-5m5 5V6"
+                />
+              </svg>
+            </span>
+          </div>
+          <div
+            id="kpiExpense"
+            class="font-display text-2xl font-bold text-rose-600"
+          >
+            Rp 0
+          </div>
+          <p id="kpiExpenseSub" class="text-xs text-slate-500 mt-2">
+            Dari 0 transaksi keluar
+          </p>
+        </div>
+
+        <!-- Card 4: Status Iuran Peserta -->
+        <div
+          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >Peserta Lunas Iuran</span
+            >
+            <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span
+              id="kpiPaidCount"
+              class="font-display text-2xl font-bold text-slate-900"
+              >0/0</span
+            >
+            <span
+              id="kpiPaidPercent"
+              class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"
+              >0%</span
+            >
+          </div>
+          <div
+            class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden"
+          >
+            <div
+              id="kpiPaidBar"
+              class="bg-amber-500 h-2 rounded-full transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIMARY QUICK ACTIONS BAR -->
+      <section
+        class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm"
+      >
+        <!-- Navigation Tabs -->
+        <div class="flex p-1 bg-slate-100 rounded-xl overflow-x-auto">
+          <button
+            onclick="switchTab('ledger')"
+            id="tab-ledger"
+            class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap bg-white text-slate-900 shadow-sm"
+          >
+            📒 Buku Kas & Belanja
+          </button>
+          <button
+            onclick="switchTab('participants')"
+            id="tab-participants"
+            class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            👥 Checklist Iuran
+          </button>
+          <button
+            onclick="switchTab('summary')"
+            id="tab-summary"
+            class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            📊 Rekap Kategori
+          </button>
+        </div>
+
+        <!-- Add Transaction Buttons (Treasurer Only) -->
+        <div
+          id="treasurerQuickActions"
+          class="treasurer-only flex items-center gap-2"
+        >
+          <button
+            onclick="openTransactionModal('income')"
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Uang Masuk</span>
+          </button>
+          <button
+            onclick="openTransactionModal('expense')"
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M20 12H4"
+              />
+            </svg>
+            <span>Penarikan / Belanja</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 1: BUKU KAS & BELANJA ==================== -->
+      <section id="view-ledger" class="space-y-4">
+        <!-- Filters & Search -->
+        <div
+          class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between"
+        >
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            <button
+              onclick="setLedgerFilter('all')"
+              id="filter-all"
+              class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition"
+            >
+              Semua
+            </button>
+            <button
+              onclick="setLedgerFilter('income')"
+              id="filter-income"
+              class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition"
+            >
+              Uang Masuk
+            </button>
+            <button
+              onclick="setLedgerFilter('expense')"
+              id="filter-expense"
+              class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition"
+            >
+              Penarikan & Belanja
+            </button>
+          </div>
+
+          <div class="relative w-full sm:w-72">
+            <input
+              type="text"
+              id="ledgerSearch"
+              oninput="renderLedger()"
+              placeholder="Cari transaksi atau barang dibeli..."
+              class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+            />
+            <svg
+              class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Transactions List -->
+        <div id="transactionsContainer" class="space-y-3">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CHECKLIST IURAN PESERTA ==================== -->
+      <section id="view-participants" class="hidden space-y-4">
+        <div
+          class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="font-display font-bold text-lg text-slate-900">
+              Daftar Iuran Peserta Makrab
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Target iuran per orang:
+              <strong id="participantTargetText" class="text-slate-800"
+                >Rp 150.000</strong
+              >. Klik tombol bayar atau import langsung dari Google Sheets.
+            </p>
+          </div>
+          <div class="treasurer-only flex flex-col sm:flex-row gap-2">
+            <button
+              type="button"
+              onclick="openImportSheetModal()"
+              class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+              <span>Import Spreadsheet</span>
+            </button>
+            <form onsubmit="addParticipant(event)" class="flex gap-2">
+              <input
+                type="text"
+                id="newParticipantName"
+                required
+                placeholder="Nama peserta baru..."
+                class="flex-1 sm:w-48 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold whitespace-nowrap transition"
+              >
+                + Peserta
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Participant Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto">
+          <button
+            onclick="setParticipantFilter('all')"
+            id="pfilter-all"
+            class="pfilter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition"
+          >
+            Semua Peserta
+          </button>
+          <button
+            onclick="setParticipantFilter('paid')"
+            id="pfilter-paid"
+            class="pfilter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition"
+          >
+            ✅ Lunas
+          </button>
+          <button
+            onclick="setParticipantFilter('partial')"
+            id="pfilter-partial"
+            class="pfilter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition"
+          >
+            ⏳ Cicil
+          </button>
+          <button
+            onclick="setParticipantFilter('unpaid')"
+            id="pfilter-unpaid"
+            class="pfilter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition"
+          >
+            ❌ Belum Bayar
+          </button>
+        </div>
+
+        <div
+          class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden"
+        >
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500"
+                >
+                  <th class="py-3.5 px-4">No</th>
+                  <th class="py-3.5 px-4">Nama Peserta</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4">Sudah Bayar</th>
+                  <th class="py-3.5 px-4">Sisa Kurang</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody
+                id="participantsTableBody"
+                class="divide-y divide-slate-100 text-sm"
+              >
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: REKAP KATEGORI & METODE ==================== -->
+      <section id="view-summary" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Pengeluaran per Kategori -->
+          <div
+            class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base text-slate-900">
+                Pengeluaran per Pos Anggaran
+              </h3>
+              <span class="text-xs font-medium text-slate-400"
+                >Persentase dari total keluar</span
+              >
+            </div>
+            <div id="expenseCategoryBreakdown" class="space-y-4">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Sumber Pemasukan & Saldo per Metode -->
+          <div class="space-y-6">
+            <div
+              class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4"
+            >
+              <h3 class="font-display font-bold text-base text-slate-900">
+                Sumber Uang Masuk
+              </h3>
+              <div id="incomeCategoryBreakdown" class="space-y-3">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <div
+              class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3"
+            >
+              <h3 class="font-display font-bold text-base text-slate-900">
+                Posisi Uang (Tunai vs Rekening/E-Wallet)
+              </h3>
+              <div id="paymentMethodBreakdown" class="grid grid-cols-2 gap-3">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone / Reset Data -->
+        <div
+          class="treasurer-only bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+        >
+          <div>
+            <h4 class="text-sm font-bold text-slate-800">
+              Kelola Data Aplikasi
+            </h4>
+            <p class="text-xs text-slate-500">
+              Kamu bisa mengosongkan data contoh untuk mulai mencatat kas acara
+              dari Rp 0.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              onclick="resetToEmpty()"
+              id="btnClearData"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold transition"
+            >
+              Kosongkan Semua Data (Mulai Rp 0)
+            </button>
+            <button
+              onclick="restoreSampleData()"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition"
+            >
+              Muat Data Contoh
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MODAL: IMPORT DARI SPREADSHEET ==================== -->
+    <div
+      id="importSheetModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+    >
+      <div
+        class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[92vh] flex flex-col"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0"
+        >
+          <div>
+            <h3
+              class="font-display font-bold text-base sm:text-lg text-slate-900"
+            >
+              📋 Import Data Peserta dari Google Sheets
+            </h3>
+            <p class="text-xs text-slate-500">
+              Copy-paste baris langsung dari spreadsheet tanpa ketik satu per
+              satu.
+            </p>
+          </div>
+          <button
+            onclick="closeImportSheetModal()"
+            class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4 overflow-y-auto flex-1">
+          <div
+            class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1"
+          >
+            <div class="font-bold">Cara Pakai:</div>
+            <p>
+              1. Buka Google Sheets kamu, blok baris dari kolom
+              <strong>Timestamp, Nama, NIM, Link Bukti</strong> (atau cukup
+              kolom <strong>Nama</strong> saja), lalu tekan
+              <kbd class="px-1.5 py-0.5 bg-white border rounded">Ctrl + C</kbd>.
+            </p>
+            <p>
+              2. Tempel (<kbd class="px-1.5 py-0.5 bg-white border rounded"
+                >Ctrl + V</kbd
+              >) di kotak di bawah ini. Sistem otomatis membaca tanggal, nama,
+              NIM, dan link Google Drive bukti bayarnya.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Tempel Data dari Spreadsheet di Sini:</label
+            >
+            <textarea
+              id="sheetPasteInput"
+              rows="5"
+              oninput="previewSpreadsheetImport()"
+              placeholder="Contoh hasil paste dari Google Sheets:&#10;13/11/2026 10:29:04	Uswatun Nisa	H1D026161	https://drive.google.com/open?id=...&#10;13/11/2026 10:35:55	Anisatus Zahro	H1H02627	https://drive.google.com/open?id=..."
+              class="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Status Pembayaran Data Ini</label
+              >
+              <select
+                id="importPayStatus"
+                onchange="previewSpreadsheetImport()"
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="paid">
+                  ✅ Sudah Lunas (Sesuai Target Iuran)
+                </option>
+                <option value="unpaid">
+                  ❌ Belum Bayar (Rp 0 - Baru Daftar Nama)
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Metode Pembayaran</label
+              >
+              <select
+                id="importPayMethod"
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="Transfer Bank">🏦 Transfer Bank</option>
+                <option value="E-Wallet / QRIS">📱 E-Wallet / QRIS</option>
+                <option value="Tunai (Cash)">💵 Tunai (Cash)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="importSkipDuplicates"
+                checked
+                onchange="previewSpreadsheetImport()"
+                class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+              />
+              <span class="text-xs text-slate-700"
+                ><strong>Lewati nama yang sudah ada</strong> di Checklist Iuran
+                (mencegah hitungan ganda)</span
+              >
+            </label>
+            <label
+              id="importAutoLedgerWrapper"
+              class="flex items-center gap-2.5 cursor-pointer select-none"
+            >
+              <input
+                type="checkbox"
+                id="importAutoLedger"
+                checked
+                class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+              />
+              <span class="text-xs text-slate-700"
+                >Otomatis masukkan ke
+                <strong>Buku Kas (Uang Masuk)</strong> beserta NIM &amp; link
+                bukti</span
+              >
+            </label>
+          </div>
+
+          <!-- Live Preview Area -->
+          <div id="importPreviewSection" class="hidden space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700"
+                >Preview Data Terdeteksi:</span
+              >
+              <span
+                id="importPreviewSummary"
+                class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full"
+                >0 siap diimport</span
+              >
+            </div>
+            <div
+              class="max-h-44 overflow-y-auto border border-slate-200 rounded-xl"
+            >
+              <table class="w-full text-left border-collapse text-xs">
+                <thead
+                  class="bg-slate-50 border-b border-slate-200 text-slate-500 sticky top-0"
+                >
+                  <tr>
+                    <th class="py-2 px-3">Nama</th>
+                    <th class="py-2 px-3">NIM</th>
+                    <th class="py-2 px-3">Tanggal</th>
+                    <th class="py-2 px-3">Bukti</th>
+                    <th class="py-2 px-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="importPreviewBody"
+                  class="divide-y divide-slate-100"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button
+              type="button"
+              onclick="closeImportSheetModal()"
+              class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              id="btnConfirmImport"
+              onclick="executeSpreadsheetImport()"
+              disabled
+              class="flex-2 w-2/3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow-md transition"
+            >
+              Import Peserta Sekarang
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / EDIT TRANSAKSI ==================== -->
+    <div
+      id="transactionModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+    >
+      <div
+        class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[92vh] flex flex-col"
+      >
+        <!-- Modal Header -->
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              id="txModalBadge"
+              class="w-3 h-3 rounded-full bg-emerald-500"
+            ></span>
+            <h3
+              id="txModalTitle"
+              class="font-display font-bold text-lg text-slate-900"
+            >
+              Catat Uang Masuk
+            </h3>
+          </div>
+          <button
+            onclick="closeTransactionModal()"
+            class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Form Body -->
+        <form
+          id="transactionForm"
+          onsubmit="saveTransaction(event)"
+          class="p-6 space-y-4 overflow-y-auto flex-1"
+        >
+          <input type="hidden" id="txId" />
+          <input type="hidden" id="txType" value="income" />
+
+          <!-- Switch Type Pill -->
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button
+              type="button"
+              onclick="setTxFormType('income')"
+              id="btnTypeIncome"
+              class="py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-xs"
+            >
+              + Uang Masuk
+            </button>
+            <button
+              type="button"
+              onclick="setTxFormType('expense')"
+              id="btnTypeExpense"
+              class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900"
+            >
+              - Penarikan / Belanja
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Tanggal Transaksi</label
+              >
+              <input
+                type="date"
+                id="txDate"
+                required
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Metode / Dompet</label
+              >
+              <select
+                id="txMethod"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="Tunai (Cash)">💵 Tunai (Cash)</option>
+                <option value="Transfer Bank">
+                  🏦 Transfer Bank (BCA/BRI/Mandiri)
+                </option>
+                <option value="E-Wallet / QRIS">
+                  📱 E-Wallet (Dana/GoPay/ShopeePay/QRIS)
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Judul / Keterangan Utama</label
+              >
+              <input
+                type="text"
+                id="txTitle"
+                required
+                placeholder="Contoh: Belanja Bahan BBQ Malam"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Kategori</label
+              >
+              <select
+                id="txCategory"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <!-- Options populated dynamically -->
+              </select>
+            </div>
+          </div>
+
+          <!-- EXPENSE ONLY: RINCIAN BARANG YANG DIBELI -->
+          <div
+            id="expenseItemsSection"
+            class="hidden bg-rose-50/60 border border-rose-200/80 rounded-2xl p-4 space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <h4
+                  class="text-xs font-bold uppercase tracking-wider text-rose-900"
+                >
+                  🛒 Rincian Apa Aja yang Dibeli
+                </h4>
+                <p class="text-[11px] text-rose-700">
+                  Isi daftar barang agar total otomatis dihitung, atau kosongkan
+                  jika penarikan tunai biasa.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="addItemRow()"
+                class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition"
+              >
+                + Tambah Barang
+              </button>
+            </div>
+
+            <div id="itemsListContainer" class="space-y-2">
+              <!-- Dynamic item rows -->
+            </div>
+          </div>
+
+          <!-- Nominal Total -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Total Nominal (Rp)</label
+            >
+            <div class="relative">
+              <span
+                class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-400"
+                >Rp</span
+              >
+              <input
+                type="number"
+                id="txAmount"
+                required
+                min="1"
+                step="any"
+                placeholder="0"
+                class="w-full pl-10 pr-4 py-2.5 text-base font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <p id="amountHint" class="text-[11px] text-slate-400 mt-1 hidden">
+              Nominal otomatis mengikuti total rincian barang di atas.
+            </p>
+          </div>
+
+          <!-- Catatan Tambahan / PIC -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Catatan / Penanggung Jawab (Opsional)</label
+            >
+            <input
+              type="text"
+              id="txNotes"
+              placeholder="Contoh: Dipegang oleh Budi (Sie Konsumsi)"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <!-- Upload Bukti Struk / Transfer -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >📸 Upload Bukti (Foto Struk / Screenshot Transfer)</label
+            >
+            <div class="flex items-center gap-3">
+              <label
+                class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl bg-slate-50 hover:bg-emerald-50/30 transition text-xs font-semibold text-slate-600"
+              >
+                <svg
+                  class="w-5 h-5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+                <span id="receiptFileLabel"
+                  >Pilih Foto Struk / Bukti Transfer</span
+                >
+                <input
+                  type="file"
+                  id="txReceiptInput"
+                  accept="image/*"
+                  onchange="handleReceiptUpload(event)"
+                  class="hidden"
+                />
+              </label>
+              <button
+                type="button"
+                id="removeReceiptBtn"
+                onclick="clearUploadedReceipt()"
+                class="hidden px-3 py-3 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100"
+              >
+                Hapus
+              </button>
+            </div>
+            <!-- Preview Thumbnail -->
+            <div
+              id="receiptPreviewBox"
+              class="hidden mt-3 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-44 flex justify-center"
+            >
+              <img
+                id="receiptPreviewImg"
+                src=""
+                alt="Preview Bukti"
+                class="max-h-44 object-contain"
+              />
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2 flex gap-2">
+            <button
+              type="button"
+              onclick="closeTransactionModal()"
+              class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-2 w-2/3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-md transition"
+            >
+              Simpan Catatan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: DETAIL TRANSAKSI & BUKTI ==================== -->
+    <div
+      id="detailModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <div
+        class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[90vh] flex flex-col"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50"
+        >
+          <h3 class="font-display font-bold text-base text-slate-900">
+            Detail Transaksi & Bukti
+          </h3>
+          <button
+            onclick="closeDetailModal()"
+            class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="detailModalContent" class="p-6 overflow-y-auto space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: BAYAR IURAN PESERTA ==================== -->
+    <div
+      id="payDuesModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50"
+        >
+          <h3 class="font-display font-bold text-base text-slate-900">
+            Catat Pembayaran Iuran
+          </h3>
+          <button
+            onclick="closePayDuesModal()"
+            class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <form onsubmit="submitDuesPayment(event)" class="p-6 space-y-4">
+          <input type="hidden" id="payParticipantId" />
+          <div
+            class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5"
+          >
+            <div class="text-xs text-emerald-700 font-medium">Nama Peserta</div>
+            <div
+              id="payParticipantName"
+              class="font-display font-bold text-lg text-emerald-950"
+            >
+              -
+            </div>
+            <div
+              id="payParticipantRemaining"
+              class="text-xs text-emerald-800 mt-0.5"
+            >
+              Kekurangan: Rp 0
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Nominal Bayar Sekarang (Rp)</label
+            >
+            <input
+              type="number"
+              id="payAmountInput"
+              required
+              min="1"
+              class="w-full px-3.5 py-2.5 text-base font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <div class="flex gap-2 mt-2">
+              <button
+                type="button"
+                onclick="setQuickPayAmount('full')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
+              >
+                Lunasi Sisa
+              </button>
+              <button
+                type="button"
+                onclick="setQuickPayAmount('half')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
+              >
+                Cicil 50%
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Metode Pembayaran</label
+            >
+            <select
+              id="payMethodInput"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl"
+            >
+              <option value="Transfer Bank">🏦 Transfer Bank</option>
+              <option value="E-Wallet / QRIS">📱 E-Wallet / QRIS</option>
+              <option value="Tunai (Cash)">💵 Tunai (Cash)</option>
+            </select>
+          </div>
+
+          <label
+            class="flex items-center gap-2.5 cursor-pointer select-none pt-1"
+          >
+            <input
+              type="checkbox"
+              id="autoLogToLedger"
+              checked
+              class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+            />
+            <span class="text-xs text-slate-600"
+              >Otomatis masukkan ke <strong>Buku Kas (Uang Masuk)</strong></span
+            >
+          </label>
+
+          <div class="flex gap-2 pt-2">
+            <button
+              type="button"
+              onclick="closePayDuesModal()"
+              class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm"
+            >
+              Simpan Pembayaran
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: LAPORAN WHATSAPP ==================== -->
+    <div
+      id="whatsappModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50"
+        >
+          <h3 class="font-display font-bold text-base text-slate-900">
+            📋 Laporan Transparansi untuk Grup WA
+          </h3>
+          <button
+            onclick="closeWhatsappModal()"
+            class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-xs text-slate-500">
+            Teks di bawah ini otomatis dirangkum dari catatan kas terbaru.
+            Tinggal salin dan tempel ke grup WhatsApp panitia/peserta!
+          </p>
+          <textarea
+            id="whatsappReportText"
+            rows="12"
+            readonly
+            class="w-full p-3.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 focus:outline-none"
+          ></textarea>
+          <button
+            onclick="copyWhatsappReport()"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+              />
+            </svg>
+            <span>Salin Teks Laporan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: PENGATURAN ACARA ==================== -->
+    <div
+      id="settingsModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50"
+        >
+          <h3 class="font-display font-bold text-base text-slate-900">
+            Pengaturan Acara Makrab
+          </h3>
+          <button
+            onclick="closeSettingsModal()"
+            class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <form onsubmit="saveSettings(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Nama Acara / Makrab</label
+            >
+            <input
+              type="text"
+              id="settingEventTitle"
+              required
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Nominal Iuran Wajib per Peserta (Rp)</label
+            >
+            <input
+              type="number"
+              id="settingDuesAmount"
+              required
+              min="1000"
+              class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl"
+            />
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button
+              type="button"
+              onclick="closeSettingsModal()"
+              class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold"
+            >
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: LOGIN PIN BENDAHARA ==================== -->
+    <div
+      id="pinModal"
+      class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50"
+        >
+          <h3 class="font-display font-bold text-base text-slate-900">
+            🔑 Akses Mode Bendahara
+          </h3>
+          <button
+            onclick="closePinModal()"
+            class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <form onsubmit="verifyTreasurerPin(event)" class="p-6 space-y-4">
+          <p class="text-xs text-slate-500">
+            Masukkan PIN Bendahara untuk menambah, mengedit, atau menghapus
+            catatan keuangan. Peserta umum tetap dapat melihat laporan tanpa
+            PIN.
+          </p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >PIN Bendahara</label
+            >
+            <input
+              type="password"
+              id="treasurerPinInput"
+              inputmode="numeric"
+              required
+              placeholder="••••••"
+              class="w-full px-4 py-3 text-center tracking-[0.4em] text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <p
+              id="pinErrorMsg"
+              class="hidden text-xs text-rose-600 font-semibold mt-1.5"
+            >
+              PIN salah! Silakan coba lagi.
+            </p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button
+              type="button"
+              onclick="closePinModal()"
+              class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold"
+            >
+              Buka Akses
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== FLOATING TOAST NOTIFICATION ==================== -->
+    <div
+      id="toast"
+      class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300"
+    >
+      <div
+        class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium"
+      >
+        <span id="toastIcon" class="text-emerald-400">✓</span>
+        <span id="toastMessage">Berhasil disimpan</span>
+      </div>
+    </div>
+  </body>
+</html>
